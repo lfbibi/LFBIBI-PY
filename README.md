@@ -35,3 +35,34 @@ SPIDER_PROXY_PREFIX=https://your-proxy.example/ python skills/spider-tester/scri
 ## 判定口径
 
 正常只给全链实测通过（category/detail/play/playcheck 全 ok）；有分类数据空无网络证据 = 真故障；home 全空级联失败 = 环境拦（真机可能正常，不硬判失效）；仅 playcheck 未过 = 待定性。不凑 PASS。
+
+## 在另一个 Muse 里使用
+
+把本仓库克隆到 Muse 的自定义技能目录，技能会自动被发现：
+
+```bash
+git clone https://github.com/lfbibi/LFBIBI-PY.git ~/workspace/custom-skills/lfbibi-py
+pip install -r ~/workspace/custom-skills/lfbibi-py/requirements.txt
+```
+
+然后直接对 Muse 说：
+
+- 「用影视爬虫技能写这个站：<站点URL>，测试器验收后交付」
+- 「按影视爬虫技能修复这个 py，测试器同步兼容优化」
+- 「用测试器测一下这个蜘蛛能不能用」
+
+Muse 会读 `SKILL.md` 主入口，走爬虫编写 → 12 阶段测试验收 → 交付闭环。
+
+单独手动测一个蜘蛛：
+
+```bash
+python3 ~/workspace/custom-skills/lfbibi-py/skills/spider-tester/scripts/test_runner.py <蜘蛛.py> <蜘蛛.py路径>
+# 看 12 阶段结果、健康分与根因建议；代理辅助复测：
+SPIDER_PROXY_PREFIX=https://your-proxy.example/ python3 ~/workspace/custom-skills/lfbibi-py/skills/spider-tester/scripts/test_runner.py <蜘蛛.py> <蜘蛛.py路径>
+```
+
+更新技能：
+
+```bash
+cd ~/workspace/custom-skills/lfbibi-py && git pull
+```
