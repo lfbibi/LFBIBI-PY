@@ -36,7 +36,7 @@ SPIDER_PROXY_PREFIX=https://your-proxy.example/ python skills/spider-tester/scri
 
 正常只给全链实测通过（category/detail/play/playcheck 全 ok）；有分类数据空无网络证据 = 真故障；home 全空级联失败 = 环境拦（真机可能正常，不硬判失效）；仅 playcheck 未过 = 待定性。不凑 PASS。
 
-## 在另一个 Muse 里使用
+## 在 Muse 里使用
 
 把本仓库克隆到 Muse 的自定义技能目录，技能会自动被发现：
 
