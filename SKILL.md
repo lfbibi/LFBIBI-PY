@@ -1,11 +1,11 @@
 ---
 name: lingfeng-spider-suite
-description: 灵风影视爬虫闭环技能包——爬虫编写（movie-spider）→ 测试（spider-tester Ultimate 12 阶段）→ 交付（双回传/配置同步/全量回归）。用户要求写影视爬虫、修复 TVBox py 爬虫、测试验证蜘蛛能不能用、壳里没数据排查、交付上架时使用。代理（spider-proxy）仅当用户以命令「/代理」触发时启用；封面解密（cover-decrypt）没封面时默认尝试逆向解密，「/封面解密」也可显式触发。TVBox / 影视仓 / OK影视 / 猫影视 / FongMi 多壳兼容。
+description: 灵风影视爬虫闭环技能包——爬虫编写（movie-spider）→ 测试（spider-tester Ultimate 12 阶段）→ 交付（双回传/配置同步/全量回归）。用户要求写影视爬虫、修复 TVBox py 爬虫、测试验证蜘蛛能不能用、壳里没数据排查、交付上架时使用。代理（spider-proxy）仅当用户以命令「/代理」触发时启用；封面解密（cover-decrypt）没封面时默认尝试逆向解密，「/封面解密」也可显式触发。海阔视界小程序（haikuo-miniapp）以「/海阔」命令触发，写海阔 JSON 规则。TVBox / 影视仓 / OK影视 / 猫影视 / FongMi 多壳兼容。
 ---
 
 # 灵风影视爬虫闭环技能包
 
-爬虫 → 测试 → 交付，一条闭环。四个子技能，其中代理**要命令才能触发**，封面解密没封面默认尝试：
+爬虫 → 测试 → 交付，一条闭环。五个子技能，其中代理**要命令才能触发**，封面解密没封面默认尝试：
 
 | 子技能 | 路径 | 触发 | 职责 |
 |---|---|---|---|
@@ -13,6 +13,7 @@ description: 灵风影视爬虫闭环技能包——爬虫编写（movie-spider�
 | 爬虫测试器 | `skills/spider-tester/SKILL.md` | 测试/验收蜘蛛 | 12 阶段全链实测、双壳精确模拟、环境拦与真故障区分 |
 | 代理 | `skills/spider-proxy/SKILL.md` | **仅 `/代理` 命令** | 直连优先代理兜底、代理改写链接解析、本地 HLS 代理改写、localProxy、代理辅助测试、去代理还原播放 URL |
 | 封面解密 | `skills/cover-decrypt/SKILL.md` | 没封面默认尝试 / `/封面解密` | magic bytes 真图校验、AES-CBC 前端 JS 协议逆向、localProxy 回源解密、封面代理改写 |
+| 海阔视界小程序 | `skills/haikuo-miniapp/SKILL.md` | `/海阔 <URL>` | 从站点 URL 写海阔视界小程序 JSON 规则（type=video/author=TG-灵风/group=影视 写死、零注释、测试外置） |
 
 未触发 `/代理` 时交付纯直连、不加代理，闭环中遇到代理问题先报告并等用户命令。封面为空/不显示/magic 非真图时**默认尝试逆向解密**（前端 JS 协议逆向 + localProxy 回源 + magic 验证），不等命令。
 
