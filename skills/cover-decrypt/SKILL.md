@@ -1,16 +1,17 @@
 ---
 name: cover-decrypt
-description: TVBox Python Spider 封面解密技能——封面 magic bytes 真图校验、加密封面解密（AES/XOR/伪装后缀）、localImg 回源、封面代理改写。仅当用户以命令「/封面解密」触发时使用；普通写/修爬虫只做常规封面校验，不自动启用解密。
+description: TVBox Python Spider 封面解密技能——封面 magic bytes 真图校验、加密封面解密（AES/XOR/伪装后缀）、localImg 回源、封面代理改写。写/修爬虫遇到没封面或封面 magic 不符时默认尝试逆向解密；用户以命令「/封面解密」也可显式触发。
 ---
 
-# 封面解密技能（命令触发）
+# 封面解密技能（默认尝试）
 
 ## 触发铁律
 
 调用命令：`/封面解密 <蜘蛛文件或封面URL> [问题描述]`。
 
-- **只有用户明确发出 `/封面解密` 命令才启用本技能**；未触发时只做常规封面校验（绝对 URL、真图 magic bytes），不引入解密逻辑。
+- **没封面就默认尝试逆向解密**（2026-12-21 实证后定规矩）：写/修爬虫时封面为空、壳里不显示、或 magic bytes 非真图，不等命令，直接按本技能逆向；`/封面解密` 命令是显式触发入口，效果相同。
 - 先取证再解密：抓封面原始字节看 magic 与结构，判定是真图、伪装后缀、加密字节还是防盗链拦截，不凭状态码下结论。
+- 逆不出来如实报告分型与已尝试清单，不拿占位图冒充封面已修复。
 
 ## 1. 真图校验：看 magic bytes，不看状态码
 
@@ -32,7 +33,8 @@ HTTP 200 不等于封面是真图。加密字节、HTML 挑战页、JSON 错误�
 常见形态与处理：
 
 - **XOR 异或**：字节与固定 key 循环异或。已知明文攻击：JPEG 头 `FF D8 FF` 与密文前 3 字节异或得 key 前缀，结合站内 JS 还原完整 key 与周期。
-- **AES（ECB/CBC）**：key/iv 藏在站内 JS 或接口响应里；壳内 pycryptodome 可用，`from Crypto.Cipher import AES` 须 try 兜底。解密后校验 magic，填充异常时试截断到 16 字节倍数。
+- **AES（ECB/CBC）**：key/iv 藏在站内 JS 或接口响应里；壳内 pycryptodome 可用，`from Crypto.Cipher import AES` 须 try 兜底（无库时纯 Python AES 兜底）。解密后校验 magic，填充异常时试截断到 16 字节倍数。
+- **前端图片协议逆向（实证案例，脱敏）**：某短剧站封面全是加密字节，链路为懒加载 JS → 图片协议 JS + Worker JS，协议是 **AES-128-CBC / NoPadding**，key/iv 为 16 字符 UTF-8 字符串写在公开协议 JS 里。逆向路径：页面封面元素属性 → 懒加载脚本 → 协议/Worker 脚本 → 读出算法、key/iv、变体规则（如同路径加 `.webp` 后缀的 WebP 变体，体积约原图一半、同一套加密）。解密后原图真 JPEG、变体真 WebP，尾部带 PKCS 填充字节须剥离再验 magic。key/iv 每小时动态从站内协议 JS 现取（协议轮换自动跟随），取不到用内置兜底。
 - **头尾拼接/偏移**：真图前加固定字节头、或字节序翻转。定位 magic 出现偏移，切掉伪装头后即真图。
 - **Base64/文本包装**：响应是文本而非字节时先解码再验 magic。
 - 解密逻辑放 localProxy 回源里执行（见第 3 节），不把解密后图片落盘缓存成静态文件；key 从站点现行 JS/接口动态取，不硬编码易失效的旧 key，取不到时用内置兜底并注明。
@@ -41,8 +43,8 @@ HTTP 200 不等于封面是真图。加密字节、HTML 挑战页、JSON 错误�
 
 封面需解密、防盗链或纠正 Content-Type 时，`vod_pic` 不直给上游 URL，改走壳本地代理：
 
-- `vod_pic` = 壳代理地址（`getProxyUrl()` + 业务参数，如 `do=py&img=<编码后的上游URL>`）；多仓壳无 `getProxyUrl` 时 `hasattr` 兜底本机服务或直链。
-- `localProxy(param)` 拉上游（带 Referer/UA/Cookie 过防盗链）→ 解密/切头 → 按真格式返回字节与 Content-Type（`image/jpeg`/`image/png`/`image/webp`）。
+- `vod_pic` = 壳代理地址（`getProxyUrl()` + 业务参数，如 `do=py&type=img&url=<编码后的上游URL>`）；多仓壳无 `getProxyUrl` 时 `hasattr` 兜底本机服务（如 `127.0.0.1:9978`）或直链，防多仓壳 AttributeError。
+- `localProxy(param)` 拉上游（带 Referer/UA/Cookie 过防盗链；有小体积变体优先取变体、失败回退原图）→ 解密/切头/剥填充 → magic 校验后按真格式返回字节与 Content-Type（`image/jpeg`/`image/png`/`image/webp`/`image/gif`）。
 - 回源失败返回占位图或 404 快速失败，不挂死列表渲染；单图 timeout ≤8 秒。
 - 列表批量封面注意并发：壳逐图请求，代理内不做串行重试叠加。
 

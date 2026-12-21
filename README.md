@@ -32,11 +32,18 @@ SPIDER_PROXY_PREFIX=https://your-proxy.example/ python skills/spider-tester/scri
 - `skills/movie-spider/` 影视爬虫技能：SKILL.md、references/（API 契约/壳兼容/站点侦查/品牌水印/交付规则）、assets/（骨架与效果图）、scripts/（自测模板）
 - `skills/spider-tester/` 测试器技能：SKILL.md、SHELL_COMPAT.md 双壳规范、scripts/test_runner.py、examples/、tests/
 - `skills/spider-proxy/` 代理技能（**仅 `/代理` 命令触发**）：直连优先代理兜底、代理改写链接解析、本地 HLS 代理改写、localProxy、代理辅助测试、去代理还原播放 URL
-- `skills/cover-decrypt/` 封面解密技能（**仅 `/封面解密` 命令触发**）：magic bytes 真图校验、AES/XOR/伪装后缀解密、localImg 回源、封面代理改写
+- `skills/cover-decrypt/` 封面解密技能（**没封面默认尝试**，`/封面解密` 也可触发）：magic bytes 真图校验、AES-CBC 前端 JS 协议逆向、localProxy 回源解密、封面代理改写
 
 ## 判定口径
 
-正常只给全链实测通过（category/detail/play/playcheck 全 ok）；有分类数据空无网络证据 = 真故障；home 全空级联失败 = 环境拦（真机可能正常，不硬判失效）；仅 playcheck 未过 = 待定性。不凑 PASS。
+正常只给全链实测通过（category/detail/play/playcheck 全 ok）；有分类数据空无网络证据 = 真故障；home 全空级联失败 = 环境拦（真机可能正常，不硬判失效）；仅 playcheck 未过 = 待定性。不凑 PASS。quick 语法扫描不得覆盖全链判定/分类/队列，无自测/未实测不判正常。
+
+## 实证方法（真机故障沉淀）
+
+- **封面解密默认尝试**：没封面/magic 非真图时逆向前端 JS 图片协议（实证 AES-128-CBC/NoPadding、key/iv 在公开协议 JS、WebP 变体同套加密），localProxy 回源解密、剥填充、magic 验证后按真格式返回；key/iv 动态现取跟随轮换。
+- **防盗链签名与警告片**：签名清单过期后去签名拿到的是警告片循环（`__vnotice`/分片重复、真 TS 字节假 PASS）；测试器 playcheck 判 fail，修法是播放时现取新鲜签名、原样返回不去签名。
+- **超时预算封顶**：重试×timeout+退避叠加会超壳超时；单 API 总预算约 8 秒、直连/代理双路并发竞速、静态分类秒回+短时缓存。
+- **滑动验证程序化会话**：验证 token+sig 程序化 POST 跳转建会话，签名现取不硬编码，失效自动重走一次。
 
 ## 在 Muse 里使用
 
@@ -53,9 +60,9 @@ pip install -r ~/workspace/custom-skills/lfbibi-py/requirements.txt
 - 「按影视爬虫技能修复这个 py，测试器同步兼容优化」
 - 「用测试器测一下这个蜘蛛能不能用」
 - 「/代理 <蜘蛛文件>」——启用代理技能（直连优先、代理兜底、改写链接解析、HLS 本地代理改写）
-- 「/封面解密 <蜘蛛文件>」——启用封面解密技能（magic bytes 校验、加密封面解密、localImg 回源）
+- 「/封面解密 <蜘蛛文件>」——显式启用封面解密技能（没封面时本来就默认尝试逆向解密）
 
-代理与封面解密两个技能要命令才能触发，未触发时交付纯直连、封面只做常规校验。
+代理技能要命令才能触发，未触发时交付纯直连；封面解密没封面默认尝试逆向。
 
 Muse 会读 `SKILL.md` 主入口，走爬虫编写 → 12 阶段测试验收 → 交付闭环。
 
