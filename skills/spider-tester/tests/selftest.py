@@ -25,6 +25,8 @@ docs = [
     "skills/movie-spider/references/delivery-rules.md",
     "skills/spider-tester/SKILL.md",
     "skills/spider-tester/SHELL_COMPAT.md",
+    "skills/spider-proxy/SKILL.md",
+    "skills/cover-decrypt/SKILL.md",
 ]
 for rel in docs:
     assert os.path.isfile(os.path.join(ROOT, rel)), rel

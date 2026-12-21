@@ -1,16 +1,20 @@
 ---
 name: lingfeng-spider-suite
-description: 灵风影视爬虫闭环技能包——爬虫编写（movie-spider）→ 测试（spider-tester Ultimate 12 阶段）→ 交付（双回传/配置同步/全量回归）。用户要求写影视爬虫、修复 TVBox py 爬虫、测试验证蜘蛛能不能用、壳里没数据排查、交付上架时使用。TVBox / 影视仓 / OK影视 / 猫影视 / FongMi 多壳兼容。
+description: 灵风影视爬虫闭环技能包——爬虫编写（movie-spider）→ 测试（spider-tester Ultimate 12 阶段）→ 交付（双回传/配置同步/全量回归）。用户要求写影视爬虫、修复 TVBox py 爬虫、测试验证蜘蛛能不能用、壳里没数据排查、交付上架时使用。代理（spider-proxy）与封面解密（cover-decrypt）两个子技能仅当用户以命令「/代理」「/封面解密」触发时启用。TVBox / 影视仓 / OK影视 / 猫影视 / FongMi 多壳兼容。
 ---
 
 # 灵风影视爬虫闭环技能包
 
-爬虫 → 测试 → 交付，一条闭环。两个子技能：
+爬虫 → 测试 → 交付，一条闭环。四个子技能，其中代理与封面解密**要命令才能触发**：
 
-| 子技能 | 路径 | 职责 |
-|---|---|---|
-| 影视爬虫 | `skills/movie-spider/SKILL.md` | 从站点 URL 写出单个零注释、多壳兼容的交付 py |
-| 爬虫测试器 | `skills/spider-tester/SKILL.md` | 12 阶段全链实测、双壳精确模拟、环境拦与真故障区分 |
+| 子技能 | 路径 | 触发 | 职责 |
+|---|---|---|---|
+| 影视爬虫 | `skills/movie-spider/SKILL.md` | `/影视爬虫 <URL>` 或写/修爬虫 | 从站点 URL 写出单个零注释、多壳兼容的交付 py |
+| 爬虫测试器 | `skills/spider-tester/SKILL.md` | 测试/验收蜘蛛 | 12 阶段全链实测、双壳精确模拟、环境拦与真故障区分 |
+| 代理 | `skills/spider-proxy/SKILL.md` | **仅 `/代理` 命令** | 直连优先代理兜底、代理改写链接解析、本地 HLS 代理改写、localProxy、代理辅助测试、去代理还原播放 URL |
+| 封面解密 | `skills/cover-decrypt/SKILL.md` | **仅 `/封面解密` 命令** | magic bytes 真图校验、加密封面解密、localImg 回源、封面代理改写 |
+
+未触发 `/代理` 时交付纯直连、不加代理；未触发 `/封面解密` 时只做常规封面校验、不引入解密逻辑。闭环中遇到代理/封面问题，先报告并等用户命令，不自动启用。
 
 ## 闭环流程
 
@@ -31,7 +35,8 @@ SPIDER_PROXY_PREFIX=https://your-proxy.example/ python skills/spider-tester/scri
 - 正常只给全链实测通过：category/detail/play/playcheck 全 ok，核心 warn 不判正常
 - 有分类但数据空 + 无拦截证据 = 真故障，回到第 1 步修复，修完重测
 - home 全空 + 级联失败 = 环境拦（出口被拦，真机可能正常），不硬判失效、不删
-- 判正常的文件加代理模式复测一遍，防代理改写链接类漏检
+- 判正常的文件加代理模式复测一遍，防代理改写链接类漏检；代理模式数据空按代理技能第 2 节修（须用户 `/代理` 触发）
+- cover 阶段封面 magic 不符：报告分型（被拦/加密/伪装后缀），加密封面等用户 `/封面解密` 触发后按封面解密技能修
 
 ### 3. 交付
 - 交付单个零注释 `.py`（原文件名一字不改）+ 独立自测脚本 + 验证表（逐 API PASS/FAIL、根因与修复）

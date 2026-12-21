@@ -31,6 +31,8 @@ SPIDER_PROXY_PREFIX=https://your-proxy.example/ python skills/spider-tester/scri
 - `SKILL.md` 闭环主入口（AI Agent 触发与流程）
 - `skills/movie-spider/` 影视爬虫技能：SKILL.md、references/（API 契约/壳兼容/站点侦查/品牌水印/交付规则）、assets/（骨架与效果图）、scripts/（自测模板）
 - `skills/spider-tester/` 测试器技能：SKILL.md、SHELL_COMPAT.md 双壳规范、scripts/test_runner.py、examples/、tests/
+- `skills/spider-proxy/` 代理技能（**仅 `/代理` 命令触发**）：直连优先代理兜底、代理改写链接解析、本地 HLS 代理改写、localProxy、代理辅助测试、去代理还原播放 URL
+- `skills/cover-decrypt/` 封面解密技能（**仅 `/封面解密` 命令触发**）：magic bytes 真图校验、AES/XOR/伪装后缀解密、localImg 回源、封面代理改写
 
 ## 判定口径
 
@@ -50,6 +52,10 @@ pip install -r ~/workspace/custom-skills/lfbibi-py/requirements.txt
 - 「用影视爬虫技能写这个站：<站点URL>，测试器验收后交付」
 - 「按影视爬虫技能修复这个 py，测试器同步兼容优化」
 - 「用测试器测一下这个蜘蛛能不能用」
+- 「/代理 <蜘蛛文件>」——启用代理技能（直连优先、代理兜底、改写链接解析、HLS 本地代理改写）
+- 「/封面解密 <蜘蛛文件>」——启用封面解密技能（magic bytes 校验、加密封面解密、localImg 回源）
+
+代理与封面解密两个技能要命令才能触发，未触发时交付纯直连、封面只做常规校验。
 
 Muse 会读 `SKILL.md` 主入口，走爬虫编写 → 12 阶段测试验收 → 交付闭环。
 
