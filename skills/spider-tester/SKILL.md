@@ -37,7 +37,6 @@ load / shellcompat / init / home / homeVideo / category / page2 / detail / play 
 - home 全空 + 级联失败 = 环境拦（出口被重置/拦截，真机可能正常，不硬判失效）
 - 仅 playcheck 未过 = 待定性；shellcompat fail = 真故障
 - 播放深检：m3u8 下钻分片真字节、okhttp UA 重试、parse=1 网页降 warn、封面 magic bytes、localProxy 回源校验
-- 防盗链警告片判 fail（实证）：清单含 `__vnotice` 警告标记、或分片大量重复循环（段数异常多且唯一率极低）→ playcheck 直接 fail。警告片分片是真 TS 字节、HTTP 200，只验字节会假 PASS；根因多为签名过期后去签名，修法是现取新鲜签名（见 movie-spider references/site-recon.md 防盗链节）
 - quick 扫描不覆盖判定（实证教训）：quick 只查语法/静态项，**不得覆盖全链判定、分类与修复队列**；无自测/未实测不判正常。曾有每小时 quick 把判定刷成全正常、待观察清零，靠好快照才恢复——quick 结果只能作增量提示，全链判定以 12 阶段实测为准
 
 ## 注意

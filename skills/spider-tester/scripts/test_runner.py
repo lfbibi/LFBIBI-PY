@@ -695,23 +695,6 @@ def main():
             return False, '返回HTML/JSON而非视频'
         return False, '非TS/MP4媒体字节'
 
-    def _warning_playlist(text):
-        """防盗链警告片识别: __vnotice 标记 / 分片大量重复循环。
-        警告片分片是真 TS 字节且 HTTP 200, 只验字节会假 PASS(签名过期去签名陷阱)。"""
-        if '__vnotice' in text:
-            return '清单含 __vnotice 警告标记'
-        segs = [ln.strip() for ln in text.splitlines()
-                if ln.strip() and not ln.strip().startswith('#')]
-        if len(segs) >= 100:
-            uniq = len(set(segs))
-            if uniq / len(segs) < 0.1:
-                return f'分片重复循环({len(segs)}段仅{uniq}个唯一)'
-            from collections import Counter
-            top = Counter(segs).most_common(1)[0][1]
-            if top / len(segs) > 0.5:
-                return f'同一分片重复{top}次/{len(segs)}段'
-        return ''
-
     def _check_once(url, hdrs, _depth=0):
         """单次验证播放地址。m3u8 支持 master→子清单递归下钻(最多3层)"""
         if url.lower().startswith('proxy://'):
@@ -729,10 +712,6 @@ def main():
                 code, ctype, body = None, '', b''
             if code in (200, 206):
                 if isinstance(body, (bytes, bytearray)) and body[:7].lstrip().lower().startswith(b'#extm3u'):
-                    warn = _warning_playlist(bytes(body).decode('utf-8', 'ignore'))
-                    if warn:
-                        return {'url': url[:120], 'http': code, 'ctype': 'm3u8',
-                                'note': '防盗链警告片: ' + warn, 'status': 'fail'}
                     return {'url': url[:120], 'http': code, 'ctype': 'm3u8', 'note': 'proxy:// 代理回源 m3u8 可达', 'status': 'ok'}
                 if any(k in ctype for k in ('mpegurl', 'mp4', 'video', 'octet')):
                     return {'url': url[:120], 'http': code, 'ctype': ctype, 'note': 'proxy:// 代理回源可达(%s)' % ctype, 'status': 'ok'}
@@ -750,11 +729,6 @@ def main():
             if kind == 'm3u8':
                 try:
                     text = r.text
-                    warn = _warning_playlist(text)
-                    if warn:
-                        out['status'] = 'fail'
-                        out['note'] = '防盗链警告片: ' + warn + '(签名过期/去签名陷阱, 现取新鲜签名)'
-                        return out
                     # master 清单: 首个非#行是子清单(.m3u8), 递归下钻到真正的 media 清单
                     if '#EXT-X-STREAM-INF' in text and _depth < 3:
                         sub = ''

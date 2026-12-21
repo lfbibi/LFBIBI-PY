@@ -38,12 +38,10 @@ SPIDER_PROXY_PREFIX=https://your-proxy.example/ python skills/spider-tester/scri
 
 正常只给全链实测通过（category/detail/play/playcheck 全 ok）；有分类数据空无网络证据 = 真故障；home 全空级联失败 = 环境拦（真机可能正常，不硬判失效）；仅 playcheck 未过 = 待定性。不凑 PASS。quick 语法扫描不得覆盖全链判定/分类/队列，无自测/未实测不判正常。
 
-## 实证方法（真机故障沉淀）
+## 已验证方法
 
-- **封面解密默认尝试**：没封面/magic 非真图时逆向前端 JS 图片协议（实证 AES-128-CBC/NoPadding、key/iv 在公开协议 JS、WebP 变体同套加密），localProxy 回源解密、剥填充、magic 验证后按真格式返回；key/iv 动态现取跟随轮换。
-- **防盗链签名与警告片**：签名清单过期后去签名拿到的是警告片循环（`__vnotice`/分片重复、真 TS 字节假 PASS）；测试器 playcheck 判 fail，修法是播放时现取新鲜签名、原样返回不去签名。
-- **超时预算封顶**：重试×timeout+退避叠加会超壳超时；单 API 总预算约 8 秒、直连/代理双路并发竞速、静态分类秒回+短时缓存。
-- **滑动验证程序化会话**：验证 token+sig 程序化 POST 跳转建会话，签名现取不硬编码，失效自动重走一次。
+- **封面解密默认尝试（用户真机确认）**：没封面/magic 非真图时逆向前端 JS 图片协议（实证 AES-128-CBC/NoPadding、key/iv 在公开协议 JS、WebP 变体同套加密），localProxy 回源解密、剥填充、magic 验证后按真格式返回；key/iv 动态现取跟随轮换。
+- **滑动验证程序化会话（测试器 12 阶段 health 100，待真机确认）**：验证 token+sig 程序化 POST 跳转建会话，签名现取不硬编码，失效自动重走一次。
 
 ## 在 Muse 里使用
 
