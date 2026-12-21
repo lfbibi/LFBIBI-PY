@@ -244,8 +244,8 @@
     var p = data.poster || {};
     d.push({
       title: p.title, desc: p.desc || '',
-      pic_url: p.pic ? p.pic + '@Referer=' + (data.referer || '') : '',
-      url: p.pic ? p.pic + '#.jpg#' : 'hiker://empty',
+      pic_url: p.pic ? (/^https?:/i.test(p.pic) ? p.pic + '@Referer=' + (data.referer || '') : p.pic) : '',
+      url: p.pic ? (/^https?:/i.test(p.pic) ? p.pic + '#.jpg#' : p.pic) : 'hiker://empty',
       col_type: 'movie_1_vertical_pic_blur',
       extra: { gradient: true }
     });

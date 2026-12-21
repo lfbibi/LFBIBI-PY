@@ -304,6 +304,14 @@ if (map.uir) {
   add('no line switch buttons at runtime', switchRows.length === 0, 'rows=' + switchRows.length);
   const sortRows = detailArr0.filter(function (x) { return x && x.col_type === 'scroll_button' && /正序|倒序/.test(String(x.title || '')); });
   add('sort button kept', sortRows.length === 1, 'rows=' + sortRows.length);
+  const httpPoster = detailArr0.filter(function (x) { return x && x.col_type === 'movie_1_vertical_pic_blur'; })[0] || {};
+  add('detail http cover gets suffix', httpPoster.pic_url === 'http://x/5.jpg@Referer=http://x/' && httpPoster.url === 'http://x/5.jpg#.jpg#', httpPoster.pic_url + ' ' + httpPoster.url);
+  try {
+    map.uir.renderDetail({ poster: { title: '片六', pic: 'file:///tmp/cover.webp', desc: '' }, intro: '', meta: [], referer: 'http://x/', lines: [], lineNames: [], tvboxShow: false });
+  } catch (e) { runError += 'renderFileCover:' + e.message + ';'; }
+  const fileArr = uirResults.slice(-1)[0] || [];
+  const filePoster = fileArr.filter(function (x) { return x && x.col_type === 'movie_1_vertical_pic_blur'; })[0] || {};
+  add('detail file cover no suffix', filePoster.pic_url === 'file:///tmp/cover.webp' && filePoster.url === 'file:///tmp/cover.webp', filePoster.pic_url + ' ' + filePoster.url);
   const bm = map.uir.brandMark;
   if (typeof bm === 'function') {
     add('brandMark empty', bm('') === 'TG-灵风', bm(''));

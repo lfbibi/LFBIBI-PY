@@ -51,6 +51,7 @@
 | 线路标题居中（23:55 用户指令） | 每条线路名称行 `col_type='text_center_1'`，全部线路一致；纯文本零 HTML、零 `extra` 自造 `align` / `gravity` 字段；运行时 `setResult` 输出中线路行全部为 `text_center_1` |
 | 单集居中 / 多集不变（00:13 用户指令） | `eps.length===1` 的选集项 `col_type='text_center_1'` 且保留 `url`；`eps.length>1` 仍为按集数取 `text_5/4/3/2` 的原始网格；无空占位元素、无自造对齐字段 |
 | 详情页无线路切换按钮行（00:29 用户指令） | `renderDetail` 段无 `names.length > 1`、无线路名 `scroll_button`、无 `✓ ` 选中态；运行时输出无线路名 `scroll_button` 元素；正倒序按钮行仍保留。09:04 后详情页段应零命中 `sd_line`（`sd_line` 不由 UI 读取；首页导航的重置写入不计入详情页段） |
+| 详情封面本地图不拼后缀（2026-12-21 真机截图确证） | `renderDetail` 仅 `http(s)` 图拼 `@Referer=` / `#.jpg#`；`file://` 本地解密图 `pic_url` / `url` 原样返回，运行时断言 file 图无后缀、http 图有后缀；封面解密优先 WebP 变体，变体失败回退原图，单路异常不中断，magic 校验后写缓存 |
 | 加密链路 | App 加密站按 `references/sample-crawler.md`：multipart 手工拼、RSA 解 `keys` → AES 解 `response_key`、设备会话常驻 |
 | 失败兜底 | 无解析结果保留 `toast://解析失败`，不伪造地址 |
 | 分类实测 | 分类维度来自官网实测，不是样本写死常量 |
