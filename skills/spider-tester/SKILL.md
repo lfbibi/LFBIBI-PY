@@ -31,13 +31,17 @@ load / shellcompat / init / home / homeVideo / category / page2 / detail / play 
 - curl_cffi 硬依赖拦截：壳内 ImportError 整站无数据，硬依赖判真故障，try 兜底放行
 - 返回严格校验：JSON 可序列化、vod_id 字符串、字段缺失、vod_pic 绝对 URL、pagecount 数字、vod_play_url 的 $ 格式、parse/header 类型
 
-## 判定口径
+## 判定口径（详见 references/verdict-mapping.md）
 - 正常只给全链实测通过：category/detail/play/playcheck 必须全 ok，核心 warn 不判正常
 - 有分类但分类/搜索数据空 + 无网络拦截证据 = 真故障（站点改版/代理改写链接解析失效）
 - home 全空 + 级联失败 = 环境拦（出口被重置/拦截，真机可能正常，不硬判失效）
 - 仅 playcheck 未过 = 待定性；shellcompat fail = 真故障
-- 播放深检：m3u8 下钻分片真字节、okhttp UA 重试、parse=1 网页降 warn、封面 magic bytes、localProxy 回源校验
+- 播放深检：m3u8 下钻分片真字节、okhttp UA 重试（只换 UA、保留 Referer 等原头，旧版全丢头会让 Referer 白名单 CDN 二次误判）、parse=1 网页降 warn、封面 magic bytes、localProxy 回源校验；playcheck CDN 403/451 单独诊断为出口 IP/地区白名单拦截，核心链通时以真机为准
 - quick 扫描不覆盖判定（实证教训）：quick 只查语法/静态项，**不得覆盖全链判定、分类与修复队列**；无自测/未实测不判正常。曾有每小时 quick 把判定刷成全正常、待观察清零，靠好快照才恢复——quick 结果只能作增量提示，全链判定以 12 阶段实测为准
+- 冒烟静态分类不 pass：home 须有真实 `list` 数据（或 category 有数据）才算通过，写死的静态 `class` 不算数据——WAF 拦时只剩静态分类曾被冒烟误判 pass（假正常）
+- 真机确认机制（名单制）：用户真机确认可播的蜘蛛逐个登记 `user_confirmed_normal`；真机确认 + 环境拦级联证据（出口被 CF/WAF/地区/API 拦时蜘蛛吞异常返空：超时、空列表、空响应 JSONDecodeError 后 detail/play 级联 fail）+ load/init/shellcompat 无硬故障 + 失败全为级联/网络/空数据类时判正常。未确认不放行；detail 已通而 play 真失败不放行；real_fail 不被压过；不全局放宽
+- 仅 playcheck 被 CDN 按出口 403/451 拦（伪装 404 同理）、其余核心全 ok：真机确认过判正常，未确认判环境拦待观察等真机证据；404 可能是真死链，未确认绝不放行
+- 三段判定：首次失败不判定失效，复测至多 3 次（第二次用测试器复核）综合判定正常/待观察/异常确认并记录依据；真机确认 + 有通过 + 失败均为空数据/网络类判正常
 
 ## 注意
 - 单直连测试不够：判正常的文件定期加代理模式复测，防代理改写链接类故障

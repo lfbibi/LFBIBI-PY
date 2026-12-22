@@ -37,12 +37,15 @@ SPIDER_PROXY_PREFIX=https://your-proxy.example/ python skills/spider-tester/scri
 
 ## 判定口径
 
-正常只给全链实测通过（category/detail/play/playcheck 全 ok）；有分类数据空无网络证据 = 真故障；home 全空级联失败 = 环境拦（真机可能正常，不硬判失效）；仅 playcheck 未过 = 待定性。不凑 PASS。quick 语法扫描不得覆盖全链判定/分类/队列，无自测/未实测不判正常。
+正常只给全链实测通过（category/detail/play/playcheck 全 ok）；有分类数据空无网络证据 = 真故障；home 全空级联失败 = 环境拦（真机可能正常，不硬判失效）；仅 playcheck 未过 = 待定性。不凑 PASS。quick 语法扫描不得覆盖全链判定/分类/队列，无自测/未实测不判正常；冒烟 home 静态分类不算数据、不给 pass。真机确认机制（名单制）：用户真机确认可播 + 环境拦级联证据 + 无硬故障才判正常，未确认不放行、真失败不压过。详见 `skills/spider-tester/references/verdict-mapping.md`。
 
 ## 已验证方法
 
 - **封面解密默认尝试（用户真机确认）**：没封面/magic 非真图时逆向前端 JS 图片协议（实证 AES-128-CBC/NoPadding、key/iv 在公开协议 JS、WebP 变体同套加密），localProxy 回源解密、剥填充、magic 验证后按真格式返回；key/iv 动态现取跟随轮换。
 - **滑动验证程序化会话（测试器 12 阶段 health 100，待真机确认）**：验证 token+sig 程序化 POST 跳转建会话，签名现取不硬编码，失效自动重走一次。
+- **真机确认 + 环境拦级联判定（多站真机确认）**：测试出口被 CF/WAF/地区/API 拦时蜘蛛吞异常返空（超时、空列表、空响应 JSONDecodeError 后级联 fail），用户真机确认可播且无硬故障、失败全为级联类时判正常；仅 playcheck 被 CDN 按出口 403/451/伪装 404 拦同理。未确认不放行，真失败不压过。
+- **冒烟静态分类不 pass（真机排查实证）**：home 须有真实 list 数据才算通过，写死静态分类曾造成假正常。
+- **okhttp UA 重试保留原头（真机排查实证）**：playcheck 换壳同款 UA 重试只换 UA、保留 Referer 等头，避免 Referer 白名单 CDN 二次误判。
 
 ## 在 Muse 里使用
 

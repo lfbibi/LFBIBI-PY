@@ -304,7 +304,11 @@ def _diagnose(stages, audit):
     if (by.get("category") or {}).get("status")=="warn" and "空列表" in err("category"):
         advice.append("category空列表: 查站点改版URL/代理改写链接解析正则/UA拦截")
     if (by.get("playcheck") or {}).get("status") in ("fail","timeout"):
-        advice.append("playcheck失败: 查CDN UA/Referer白名单、parse标记、header透传、m3u8分片字节")
+        if "HTTP 403" in err("playcheck") or "HTTP 451" in err("playcheck"):
+            advice.append("playcheck CDN 403/451: 多为CDN按出口IP/地区白名单拦截(VM/代理出口常中), "
+                          "核心链通时以用户真机为准, 不直接判蜘蛛故障")
+        else:
+            advice.append("playcheck失败: 查CDN UA/Referer白名单、parse标记、header透传、m3u8分片字节")
     return max(0,min(100,score)), advice
 
 def main():
@@ -798,7 +802,12 @@ def main():
         网络级失败(超时/DNS)不重试 — fetch_check 已有直连兜底, 避免请求翻倍拖超时"""
         res = _check_once(url, hdrs, _depth)
         if res['status'] == 'fail' and _depth == 0 and str(res.get('note', '')).startswith('HTTP '):
-            res2 = _check_once(url, {'User-Agent': 'okhttp/3.15'}, _depth)
+            # okhttp 重试只换 UA, 保留蜘蛛给的 Referer 等头 (旧版全丢,
+            # Referer 白名单 CDN 会二次误判; 真机排查实证)
+            retry_hdrs = {k: v for k, v in (hdrs or {}).items()
+                          if k.lower() != 'user-agent'}
+            retry_hdrs['User-Agent'] = 'okhttp/3.15'
+            res2 = _check_once(url, retry_hdrs, _depth)
             if res2['status'] != 'fail':
                 res2['name'] = res.get('name', '')
                 res2['note'] = ('okhttp UA 重试成功: ' + res2.get('note', ''))

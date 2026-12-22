@@ -38,7 +38,8 @@ SPIDER_PROXY_PREFIX=https://your-proxy.example/ python skills/spider-tester/scri
 - home 全空 + 级联失败 = 环境拦（出口被拦，真机可能正常），不硬判失效、不删
 - 判正常的文件加代理模式复测一遍，防代理改写链接类漏检；代理模式数据空按代理技能第 2 节修（须用户 `/代理` 触发）
 - cover 阶段封面 magic 不符：报告分型（被拦/加密/伪装后缀），加密封面默认按封面解密技能逆向修复（AES-CBC 前端 JS 协议、localProxy 回源、magic 验证）
-- quick 扫描只查语法，不得覆盖全链判定/分类/队列；无自测/未实测不判正常
+- quick 扫描只查语法，不得覆盖全链判定/分类/队列；无自测/未实测不判正常；冒烟 home 静态分类不算数据、不给 pass
+- 真机确认机制：用户真机确认可播逐个登记名单；真机确认 + 环境拦级联证据（吞异常返空/超时/空响应后级联 fail）+ 无硬故障才判正常，未确认不放行、real_fail 不压过（详见 `skills/spider-tester/references/verdict-mapping.md`）
 
 ### 3. 交付
 - 交付单个零注释 `.py`（原文件名一字不改）+ 独立自测脚本 + 验证表（逐 API PASS/FAIL、根因与修复）

@@ -27,6 +27,7 @@ docs = [
     "skills/movie-spider/references/delivery-rules.md",
     "skills/spider-tester/SKILL.md",
     "skills/spider-tester/SHELL_COMPAT.md",
+    "skills/spider-tester/references/verdict-mapping.md",
     "skills/spider-proxy/SKILL.md",
     "skills/cover-decrypt/SKILL.md",
     "skills/haikuo-miniapp/SKILL.md",

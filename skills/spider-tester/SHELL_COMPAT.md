@@ -46,7 +46,7 @@
 - 12 阶段：load/shellcompat/init/home/homeVideo/category/page2/detail/play/playcheck/search/cover。
 - 双壳模拟：Python3.8语法、curl_cffi硬依赖拦截(壳内无此库)、核心方法重写、签名必填参数审计、init ext原值(SPIDER_EXT)、getProxyUrl/regStr依赖警告、超时叠加启发式。
 - 返回校验：JSON严格可序列化、vod_id字符串/字段缺失、vod_pic绝对URL、pagecount数字、vod_play_url的$格式、play parse/header类型；home有分类无list、category/search空列表全覆盖。
-- 判定：正常只给category/detail/play/playcheck全ok；有分类但数据空+无网络证据=真故障(油果旧版代理改写链接模式)；home全空级联=环境拦(木兮模式)；仅playcheck未过=待定性。
-- 播放深检：m3u8下钻分片真字节、okhttp UA重试、parse=1网页降warn、封面magic bytes、localProxy协议回源校验。
+- 判定：正常只给category/detail/play/playcheck全ok；有分类但数据空+无网络证据=真故障(代理改写链接解析失效模式)；home全空级联=环境拦(出口重置模式)；仅playcheck未过=待定性。真机确认+环境拦级联判定、冒烟静态分类不pass见 references/verdict-mapping.md。
+- 播放深检：m3u8下钻分片真字节、okhttp UA重试(只换UA保留Referer等原头)、playcheck CDN 403/451出口白名单诊断、parse=1网页降warn、封面magic bytes、localProxy协议回源校验。
 - 报告：health_score健康分+diagnosis根因建议写入tester_basis。
-- 抽样验证：油果新版直连/代理均pass健康100；油果旧版代理模式real_fail健康40(直连pass,真机代理改写链接才是故障触发条件)；木兮network_blocked。
+- 抽样验证：代理改写链接故障样本直连pass/代理模式real_fail(真机代理改写链接才是故障触发条件)；出口重置样本network_blocked。
