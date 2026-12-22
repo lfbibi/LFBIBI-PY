@@ -1,11 +1,11 @@
 ---
 name: lingfeng-spider-suite
-description: 灵风影视爬虫闭环技能包——爬虫编写（movie-spider）→ 测试（spider-tester Ultimate 12 阶段）→ 交付（双回传/配置同步/全量回归）。用户要求写影视爬虫、修复 TVBox py 爬虫、测试验证蜘蛛能不能用、壳里没数据排查、交付上架时使用。代理（spider-proxy）仅当用户以命令「/代理」触发时启用；封面解密（cover-decrypt）没封面时默认尝试逆向解密，「/封面解密」也可显式触发。海阔视界小程序（haikuo-miniapp）以「/海阔」命令触发，写海阔 JSON 规则。TVBox / 影视仓 / OK影视 / 猫影视 / FongMi 多壳兼容。
+description: 灵风影视爬虫闭环技能包——爬虫编写（movie-spider）→ 测试（spider-tester Ultimate 12 阶段）→ 交付（双回传/配置同步/全量回归）。用户要求写影视爬虫、修复 TVBox py 爬虫、测试验证蜘蛛能不能用、壳里没数据排查、交付上架时使用。代理（spider-proxy）仅当用户以命令「/代理」触发时启用；封面解密（cover-decrypt）没封面时默认尝试逆向解密，「/封面解密」也可显式触发。海阔视界小程序（haikuo-miniapp）以「/海阔」命令触发，写海阔 JSON 规则。监控平台（spider-monitor）以「/监控平台」触发，批量监控维护蜘蛛舰队、凌晨巡查修复。TVBox / 影视仓 / OK影视 / 猫影视 / FongMi 多壳兼容。
 ---
 
 # 灵风影视爬虫闭环技能包
 
-爬虫 → 测试 → 交付，一条闭环。五个子技能，其中代理**要命令才能触发**，封面解密没封面默认尝试：
+爬虫 → 测试 → 交付，一条闭环。六个子技能，其中代理**要命令才能触发**，封面解密没封面默认尝试：
 
 | 子技能 | 路径 | 触发 | 职责 |
 |---|---|---|---|
@@ -14,6 +14,7 @@ description: 灵风影视爬虫闭环技能包——爬虫编写（movie-spider�
 | 代理 | `skills/spider-proxy/SKILL.md` | **仅 `/代理` 命令** | 直连优先代理兜底、代理改写链接解析、本地 HLS 代理改写、localProxy、代理辅助测试、去代理还原播放 URL |
 | 封面解密 | `skills/cover-decrypt/SKILL.md` | 没封面默认尝试 / `/封面解密` | magic bytes 真图校验、AES-CBC 前端 JS 协议逆向、localProxy 回源解密、封面代理改写 |
 | 海阔视界小程序 | `skills/haikuo-miniapp/SKILL.md` | `/海阔 <URL>` | 从站点 URL 写海阔视界小程序 JSON 规则（type=video/author=TG-灵风/group=影视 写死、零注释、测试外置） |
+| 监控平台 | `skills/spider-monitor/SKILL.md` | `/监控平台` | 零依赖本地平台批量监控蜘蛛：三段判定/健康分/异常自行修复/待观察查官网失效删活着修/凌晨巡查双回传 |
 
 未触发 `/代理` 时交付纯直连、不加代理，闭环中遇到代理问题先报告并等用户命令。封面为空/不显示/magic 非真图时**默认尝试逆向解密**（前端 JS 协议逆向 + localProxy 回源 + magic 验证），不等命令。
 
@@ -47,6 +48,9 @@ SPIDER_PROXY_PREFIX=https://your-proxy.example/ python skills/spider-tester/scri
 - 配置同步：新增/删除/失效的 py 同步更新 TVBox 配置条目（按纯净/全量分类进对应配置，失效删条目，待观察未确认不删）
 - 全量回归：每次交付或修复后串行跑全部已交付蜘蛛自测，失败区分已知挂 / 环境出网拦 / 待定性 / 真失败
 - 真机确认：测试器过 ≠ 壳里一定能播，最终以真机壳内起播/拖进度为准；真机报坏第一时间回第 1 步修
+
+### 4. 监控维护（spider-monitor）
+交付的蜘蛛进监控平台长期维护：三段判定、测试器复核、健康分/状态机；每天凌晨巡查不良文件，待观察查官网失效删/活着修，异常自行修复双回传，配置同步。搭建与铁律见 `skills/spider-monitor/SKILL.md`，平台代码 `skills/spider-monitor/platform/` 复制即用。
 
 ## 铁律
 - 交付文件零注释、测试代码外置、品牌水印冻结项原样保留

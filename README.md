@@ -34,6 +34,7 @@ SPIDER_PROXY_PREFIX=https://your-proxy.example/ python skills/spider-tester/scri
 - `skills/spider-proxy/` 代理技能（**仅 `/代理` 命令触发**）：直连优先代理兜底、代理改写链接解析、本地 HLS 代理改写、localProxy、代理辅助测试、去代理还原播放 URL
 - `skills/cover-decrypt/` 封面解密技能（**没封面默认尝试**，`/封面解密` 也可触发）：magic bytes 真图校验、AES-CBC 前端 JS 协议逆向、localProxy 回源解密、封面代理改写
 - `skills/haikuo-miniapp/` 海阔视界小程序技能（`/海阔 <URL>` 触发）：从站点 URL 写海阔 JSON 规则，type=video / author=TG-灵风 / group=影视 写死、封面 desc 品牌角标、零注释、测试外置、播放线路完整捕获
+- `skills/spider-monitor/` 监控平台技能（`/监控平台` 触发）：零依赖 Python+SQLite 本地平台（127.0.0.1:8766）批量监控蜘蛛舰队，三段判定/健康分/状态机、异常自行修复、待观察查官网失效删活着修、凌晨巡查双回传；`platform/` 复制改 config 即用，别人也能搭同样的平台
 
 ## 判定口径
 
@@ -64,6 +65,7 @@ pip install -r ~/workspace/custom-skills/lfbibi-py/requirements.txt
 - 「/代理 <蜘蛛文件>」——启用代理技能（直连优先、代理兜底、改写链接解析、HLS 本地代理改写）
 - 「/封面解密 <蜘蛛文件>」——显式启用封面解密技能（没封面时本来就默认尝试逆向解密）
 - 「/海阔 <站点URL>」——写海阔视界小程序 JSON 规则
+- 「/监控平台」——搭建影视蜘蛛 PY 监控平台并巡查维护（凌晨巡查、异常自行修复、待观察查官网）
 
 代理技能要命令才能触发，未触发时交付纯直连；封面解密没封面默认尝试逆向。
 
