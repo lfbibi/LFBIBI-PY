@@ -96,3 +96,7 @@ agent_created: true
 | `references/site-recon.md` | 站点侦查、分类树与筛选维度分组提取、反检测要点 |
 | `references/brand-watermark.md` | 品牌水印冻结铁律、Base64 常量、五个出口、验收方法 |
 | `references/delivery-rules.md` | 四条铁律与逐条验收清单 |
+
+## 请求头硬规矩
+- `Accept-Encoding` 只写 `gzip, deflate`，**永不声明 `br`**：双壳 Chaquopy 无 brotli，源站回 Brotli 压缩时壳内解不开、乱码整站没数据，VM 有 brotli 测试器会假 PASS（真机实证）。session 头与单请求头两处都查。
+- home 冷启动有界等待（≤6 秒）带真实 `list` 返回，不秒回空 list（部分壳不调 homeVideoContent）；charset 缺失/latin-1 强制 utf-8。

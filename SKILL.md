@@ -50,7 +50,7 @@ SPIDER_PROXY_PREFIX=https://your-proxy.example/ python skills/spider-tester/scri
 - 真机确认：测试器过 ≠ 壳里一定能播，最终以真机壳内起播/拖进度为准；真机报坏第一时间回第 1 步修
 
 ### 4. 监控维护（spider-monitor）
-交付的蜘蛛进监控平台长期维护：三段判定、测试器复核、健康分/状态机；每天凌晨巡查不良文件，待观察查官网失效删/活着修，异常自行修复双回传，配置同步。搭建与铁律见 `skills/spider-monitor/SKILL.md`，平台代码 `skills/spider-monitor/platform/` 复制即用。
+交付的蜘蛛进监控平台长期维护：三段判定、测试器复核、健康分/状态机；每天凌晨 3 点巡查不良文件，待观察查官网失效删/活着修，异常自行修复双回传，配置同步。搭建与铁律见 `skills/spider-monitor/SKILL.md`，平台代码 `skills/spider-monitor/platform/` 复制即用。
 
 ## 铁律
 - 交付文件零注释、测试代码外置、品牌水印冻结项原样保留

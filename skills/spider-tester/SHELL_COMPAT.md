@@ -50,3 +50,9 @@
 - 播放深检：m3u8下钻分片真字节、okhttp UA重试(只换UA保留Referer等原头)、playcheck CDN 403/451出口白名单诊断、parse=1网页降warn、封面magic bytes、localProxy协议回源校验。
 - 报告：health_score健康分+diagnosis根因建议写入tester_basis。
 - 抽样验证：代理改写链接故障样本直连pass/代理模式real_fail(真机代理改写链接才是故障触发条件)；出口重置样本network_blocked。
+
+## Brotli 陷阱（真机没数据实证）
+- 双壳 Chaquopy 无 brotli 库。蜘蛛请求头声明 `Accept-Encoding: gzip, deflate, br` 时，支持 Brotli 的源站真回 br 压缩，壳内 requests 解不开、r.text 乱码、解析 0 条整站没数据；VM 装了 brotli，测试器全链 PASS 是假象。
+- 规矩：Accept-Encoding 只写 `gzip, deflate`，永不声明 br（session 头与单请求头两处都查）。测试器已对齐：静态审计声明 br 判 shellcompat fail，运行时用 `find_spec` 屏蔽 brotli/curl_cffi 模拟壳环境（旧 `find_module` 在 Python 3.12 已失效、拦截实际没生效）。
+- home 冷启动空 list 也不行：部分壳不调 homeVideoContent，home 须有界等待（≤6 秒）带真实 list 返回。
+- charset 缺失/latin-1 时强制 utf-8，防标题乱码。

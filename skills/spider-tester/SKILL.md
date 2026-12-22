@@ -26,9 +26,10 @@ load / shellcompat / init / home / homeVideo / category / page2 / detail / play 
 每阶段 ok/warn/skip/fail/timeout + 证据 + 耗时；汇总 health_score 健康分 + diagnosis 根因建议。
 
 ## 双壳兼容（详见 SHELL_COMPAT.md）
-- 酷鱼影视 5.0.0（FongMi 系）+ 酷鱼影视多仓版（catvod 系），均 Chaquopy Python 3.8、无 curl_cffi
+- 酷鱼影视 5.0.0（FongMi 系）+ 酷鱼影视多仓版（catvod 系），均 Chaquopy Python 3.8、无 curl_cffi/brotli
 - shellcompat 静态审计：3.8 语法、核心方法重写、签名必填参数、getProxyUrl/regStr 依赖警告、超时叠加启发式
 - curl_cffi 硬依赖拦截：壳内 ImportError 整站无数据，硬依赖判真故障，try 兜底放行
+- **Brotli 陷阱（真机没数据实证）**：双壳无 brotli，`Accept-Encoding` 声明 `br` 时源站回 Brotli 压缩、壳内解不开乱码整站 0 条，VM 有 brotli 测试器假 PASS。蜘蛛只写 `gzip, deflate` 永不声明 br；测试器静态审计声明 br 判 shellcompat fail，运行时 `find_spec` 屏蔽 brotli/curl_cffi 模拟壳（旧 `find_module` 在 Python 3.12 已失效）。home 冷启动须有界等待带真实 list，部分壳不调 homeVideoContent
 - 返回严格校验：JSON 可序列化、vod_id 字符串、字段缺失、vod_pic 绝对 URL、pagecount 数字、vod_play_url 的 $ 格式、parse/header 类型
 
 ## 判定口径（详见 references/verdict-mapping.md）

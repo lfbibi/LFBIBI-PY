@@ -134,13 +134,13 @@ def _install_proxy_prefix():
 
 
 # ===== 灵风测试器 Ultimate: 双壳精确模拟/真机故障模式/健康分 =====
-SHELL_BLOCKED_MODULES = {"curl_cffi"}  # 酷鱼两壳 Chaquopy 无此库, 硬依赖=壳内ImportError
+SHELL_BLOCKED_MODULES = {"curl_cffi", "brotli"}  # 双壳 Chaquopy 无此库, 硬依赖=壳内ImportError; brotli缺失时声明br的站回压缩乱码整站无数据(真机实证)
 class _ShellBlocker:
-    def find_module(self, name, path=None):
+    def find_spec(self, name, path=None, target=None):
+        # find_module 在 Python 3.12 已失效, 必须用 find_spec 拦截才真生效
         if name.split(".")[0] in SHELL_BLOCKED_MODULES:
-            return self
-    def load_module(self, name):
-        raise ImportError(f"壳内无此库(双壳模拟拦截): {name}")
+            raise ImportError(f"壳内无此库(双壳模拟拦截): {name}")
+        return None
 def _install_shell_blocker():
     if os.environ.get("TESTER_ALLOW_CURL_CFFI") == "1":
         return
@@ -279,6 +279,8 @@ def _static_audit(path, cls=None):
         if int(m.group(1))>=20:
             findings.append({"level":"warn","msg":f"单请求timeout={m.group(1)}s偏大,串行重试易叠加超壳等待判空"})
             break
+    if _re.search(r"Accept-Encoding[^\n]*\bbr\b", src):
+        findings.append({"level":"fail","msg":"Accept-Encoding声明br: 双壳无brotli,源站回Brotli压缩壳内解不开乱码整站无数据(VM有brotli测试器会假PASS),改gzip, deflate"})
     if _re.search(r"requests\.(get|post)\([^)]*\)", src) and "timeout" not in src:
         findings.append({"level":"warn","msg":"requests调用无timeout,慢站挂死壳判空"})
     return findings

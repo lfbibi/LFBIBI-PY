@@ -11,7 +11,7 @@
 ```
 
 1. **爬虫**：从站点 URL 侦查分类树全量提取，骨架生成单个零注释、多壳兼容交付 py（六层兜底、品牌水印冻结）。
-2. **测试**：测试器 Ultimate 12 阶段全链实测，双壳精确模拟（酷鱼影视 5.0.0 + 多仓版，Chaquopy Python 3.8、无 curl_cffi），自动区分环境拦与真故障。
+2. **测试**：测试器 Ultimate 12 阶段全链实测，双壳精确模拟（酷鱼影视 5.0.0 + 多仓版，Chaquopy Python 3.8、无 curl_cffi/brotli），自动区分环境拦与真故障。
 3. **交付**：原文件名双回传覆盖并核验 sha256，TVBox 配置同步增删，串行全量回归，真机壳内起播/拖进度确认。
 
 ## 快速开始
@@ -47,6 +47,8 @@ SPIDER_PROXY_PREFIX=https://your-proxy.example/ python skills/spider-tester/scri
 - **真机确认 + 环境拦级联判定（多站真机确认）**：测试出口被 CF/WAF/地区/API 拦时蜘蛛吞异常返空（超时、空列表、空响应 JSONDecodeError 后级联 fail），用户真机确认可播且无硬故障、失败全为级联类时判正常；仅 playcheck 被 CDN 按出口 403/451/伪装 404 拦同理。未确认不放行，真失败不压过。
 - **冒烟静态分类不 pass（真机排查实证）**：home 须有真实 list 数据才算通过，写死静态分类曾造成假正常。
 - **okhttp UA 重试保留原头（真机排查实证）**：playcheck 换壳同款 UA 重试只换 UA、保留 Referer 等头，避免 Referer 白名单 CDN 二次误判。
+- **Brotli 陷阱（真机没数据实证）**：双壳无 brotli，Accept-Encoding 声明 br 致源站回 Brotli、壳内乱码整站无数据而 VM 测试器假 PASS；只写 `gzip, deflate`，测试器 br 静态审计 fail + `find_spec` 屏蔽 brotli/curl_cffi。
+- **待观察查官网铁律**：待观察文件都去官网看，官网失效直接删除清理，官网打得开正常就修复；每天凌晨 3 点巡查不良文件、异常自行修复（见 spider-monitor）。
 
 ## 在 Muse 里使用
 
